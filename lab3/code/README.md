@@ -18,6 +18,9 @@ python run.py seed --history        # 重建演示数据，并补齐近一周订
 python run.py jobs                  # 手动跑一次超时扫描任务
 ```
 
+`demo` 会在 `data/campus_bite.db` 上累加订单（每次换一个幂等键），
+想回到初始状态用 `python run.py seed` 重建数据。
+
 演示账号（密码均为 `campus123`）：
 
 | 角色 | 手机号 |
@@ -50,7 +53,7 @@ code/
 ```bash
 python -m compileall -q .           # 语法编译
 python -m pytest -q                 # 单元测试
-python -m pylint --rcfile=.pylintrc config.py run.py domain application infrastructure presentation
+python -m pylint --rcfile=.pylintrc config.py run.py domain application infrastructure presentation tests
 ```
 
 ## 与实验二的对应
