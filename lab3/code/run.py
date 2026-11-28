@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import sys
+import time
 
 from application.container import Services
 from config import Settings
@@ -70,14 +71,16 @@ def cmd_demo(args: argparse.Namespace) -> int:
               f"合计 ¥{cart['total'] / 100:.2f}")
         address = repo.many(conn, "SELECT * FROM addresses WHERE customer_id = ?",
                             (customer.id,))[0]
+        # 每次运行换一个幂等键，重复执行 demo 时不会命中上一次的订单
+        demo_key = f"demo-{int(time.time() * 1000)}"
         result = services.order.submit(
-            conn, customer, idempotency_key="demo-key-1",
+            conn, customer, idempotency_key=demo_key,
             address_id=int(address["id"]), remark="少放辣",
         )
         print(f"[2] 提交订单：{result.order_no}，状态 {result.order['status']}，"
               f"金额 ¥{result.order['total_cents'] / 100:.2f}")
         duplicate = services.order.submit(
-            conn, customer, idempotency_key="demo-key-1",
+            conn, customer, idempotency_key=demo_key,
             address_id=int(address["id"]),
         )
         print(f"[3] 幂等重放：返回同一单？{duplicate.order_no == result.order_no}")

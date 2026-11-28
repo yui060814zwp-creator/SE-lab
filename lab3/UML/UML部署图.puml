@@ -1,0 +1,77 @@
+@startuml UML部署图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #344054
+skinparam ArrowFontColor #5A6272
+skinparam dpi 150
+skinparam node {
+  BackgroundColor #F7FAFC
+  BorderColor #344054
+  FontSize 11
+}
+skinparam database {
+  BackgroundColor #EEF4FA
+  BorderColor #344054
+}
+skinparam cloud {
+  BackgroundColor #FEF7F0
+  BorderColor #344054
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #667085
+  FontSize 10
+}
+skinparam note {
+  BackgroundColor #FFF8E6
+  BorderColor #E4B363
+  FontSize 10
+}
+
+node "用户手机浏览器" as CLIENT {
+  artifact "顾客端页面\n/shop /cart /checkout /pay" as A1
+  artifact "商家端页面\n/merchant /merchant/menu /stats" as A2
+  artifact "配送端页面\n/rider /rider/task" as A3
+}
+node "管理端 PC 浏览器" as ADMIN {
+  artifact "平台管理端\n/admin /admin/accounts /logs" as A4
+}
+
+node "单机部署：Python 3.12 进程\nhttp.server + 线程池" as APP {
+  artifact "presentation\n路由·会话·页面渲染·JSON 接口" as P
+  artifact "application\nM1~M12 应用服务与事务编排" as A
+  artifact "domain\n实体·状态机·权限策略·错误码" as D
+  artifact "infrastructure\nSQLite 仓储·支付适配·时钟·幂等键" as I
+  artifact "定时任务线程\n15/5/3/10 分钟扫描" as J
+}
+
+database "SQLite 文件\ncampus_bite.db（WAL 模式）" as DB
+cloud "支付渠道（沙箱）\nHMAC-SHA256 签名" as PAY
+
+CLIENT --> APP : HTTP 127.0.0.1:8000
+ADMIN --> APP : HTTP
+P --> A
+A --> D
+A --> I
+I --> DB : SQL
+J --> I
+A --> PAY : 创建支付／发起退款
+PAY --> A : 回调（验签 → 判重 → 改状态）
+
+note right of APP
+  实验三实现运行在一个进程里：
+  页面与接口由 presentation 提供，
+  定时任务以守护线程每 20 秒扫描一次，
+  数据落在单个 SQLite 文件
+  （BEGIN IMMEDIATE 串行化写事务）。
+  无需外部依赖即可复现全部验收场景。
+end note
+
+note bottom of DB
+  生产升级路径：SQLite → MySQL 主从，
+  进程内定时 → 独立任务进程，
+  沙箱 → 微信支付商户通道。
+  只改 infrastructure 与配置，
+  domain 与 application 不变（REQ-024）。
+end note
+@enduml
