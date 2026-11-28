@@ -1,0 +1,46 @@
+[MASTER]
+# 项目自身的模块都在 code/ 目录下，按需设置忽略项
+ignore=__pycache__,data
+jobs=1
+persistent=no
+
+[MESSAGES CONTROL]
+# 只关闭"对当前规模不适用"的检查，其余按 PEP 8 / Google 风格保留：
+#   too-few-public-methods：枚举与 dataclass 实体天然方法少
+#   too-many-arguments / too-many-locals / too-many-branches / too-many-statements：
+#       表现层渲染函数与查询构造函数参数较多，拆开后反而更难读
+#   duplicate-code：测试用例刻意保持结构一致
+disable=
+    too-few-public-methods,
+    too-many-arguments,
+    too-many-positional-arguments,
+    too-many-locals,
+    too-many-branches,
+    too-many-statements,
+    too-many-instance-attributes,
+    too-many-return-statements,
+    too-many-public-methods,
+    duplicate-code,
+    fixme
+
+[FORMAT]
+max-line-length=100
+indent-string='    '
+max-module-lines=1500
+
+[DESIGN]
+max-args=8
+max-attributes=15
+max-bool-expr=6
+max-parents=10
+
+[SIMILARITIES]
+min-similarity-lines=8
+ignore-comments=yes
+ignore-docstrings=yes
+ignore-imports=yes
+
+[BASIC]
+good-names=i,j,k,_,db,ip,no,ok,id,ctx
+# http.server 要求处理函数命名为 do_GET / do_POST
+method-rgx=([a-z_][a-z0-9_]{2,40}|do_[A-Z]+)$
