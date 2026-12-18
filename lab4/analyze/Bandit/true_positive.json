@@ -7,9 +7,9 @@
     "At": "f\"SELECT * FROM accounts WHERE phone LIKE '{like}' OR name LIKE '{like}'\"",
     "tool": "Bandit 1.9.4",
     "rule": "B608",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "also": "line 97 的 COUNT 查询为同一缺陷",
-    "fix_commit": "6aeba29"
+    "fix_commit": "5b06cb6"
   },
   "2": {
     "CWE": "CWE-798",
@@ -19,8 +19,8 @@
     "At": "PAY_SECRET = \"sandbox-secret-2026\"",
     "tool": "Bandit 1.9.4",
     "rule": "B105",
-    "commit": "2f0ed79",
-    "fix_commit": "6aeba29"
+    "commit": "147ccd3",
+    "fix_commit": "5b06cb6"
   },
   "3": {
     "CWE": "CWE-502",
@@ -30,9 +30,9 @@
     "At": "return pickle.loads(base64.b64decode(raw)) if raw else {}",
     "tool": "Bandit 1.9.4",
     "rule": "B301 / B403",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "also": "line 14 import pickle 为 B403，属同一缺陷",
-    "fix_commit": "6aeba29"
+    "fix_commit": "5b06cb6"
   },
   "4": {
     "CWE": "CWE-798",
@@ -42,7 +42,7 @@
     "At": "conn, phone=\"13900000002\", password=\"campus123\"",
     "tool": "Bandit 1.9.4",
     "rule": "B106",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "note": "演示脚本内置账号，仅用于本地演示；同类 line 57/60 共 3 条。按低风险真实告警记录，保留但已文档化。"
   },
   "5": {
@@ -53,7 +53,7 @@
     "At": "DEMO_PASSWORD = \"campus123\"",
     "tool": "Bandit 1.9.4",
     "rule": "B105",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "note": "种子数据演示口令；与 README 一致，按低风险真实告警记录。"
   }
 }

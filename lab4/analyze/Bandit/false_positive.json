@@ -6,7 +6,7 @@
     "Line": "76",
     "At": "conn.execute(f\"DELETE FROM {table}\")",
     "rule": "B608",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "why": "table 来自代码内固定列表，不接收用户输入；无注入面。"
   },
   "2": {
@@ -16,7 +16,7 @@
     "Line": "33",
     "At": "f\"INSERT INTO {table} ({columns}) VALUES ({marks})\"",
     "rule": "B608",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "why": "table 走 WHITELIST，columns 来自调用方常量，值全部参数化。"
   },
   "3": {
@@ -26,7 +26,7 @@
     "Line": "371",
     "At": "f\"UPDATE orders SET {assignments} WHERE id = ? AND status = ?\"",
     "rule": "B608",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "why": "assignments 只由代码内的字段名常量拼接，所有值使用 ? 绑定。"
   },
   "4": {
@@ -36,7 +36,7 @@
     "Line": "63",
     "At": "\"token_version\": 1",
     "rule": "B105",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "why": "键名含 token 被误判为密码；1 是令牌版本号，非凭据。"
   },
   "5": {
@@ -46,7 +46,7 @@
     "Line": "1224",
     "At": "except Exception:  # 任务失败不影响服务",
     "rule": "B112",
-    "commit": "2f0ed79",
+    "commit": "147ccd3",
     "why": "后台定时任务故意吞掉单轮异常，下一轮 20 秒后继续；不影响主服务。"
   }
 }
