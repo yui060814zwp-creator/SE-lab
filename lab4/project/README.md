@@ -66,7 +66,8 @@ python -m bandit -r config.py run.py domain application infrastructure presentat
 实验四在不改变业务需求的前提下，对代码做了三类审查：Pylint / Bandit 静态分析、
 DeepSeek 大语言模型审查、ESBMC 8.9 对 `domain.money.parse_qty` 的形式化验证；
 测试侧增加 21 个回归/集成/模糊测试，CI 由仓库根目录 `.github/workflows/ci.yml`
-在每次推送到 `main` 时自动执行。
+在每次推送到 `main` 时自动执行；交付包内的 `project/.github/workflows/ci.yml`
+是同一任务的独立运行版（把 `project/` 当作仓库根目录时使用）。
 
 本轮修复的缺陷（均附带回归测试）：
 
