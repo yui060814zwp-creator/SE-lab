@@ -89,12 +89,12 @@ def accounts_page(conn: sqlite3.Connection, keyword: str, limit: int,
     like = f"%{keyword}%"
     rows = many(
         conn,
-        "SELECT * FROM accounts WHERE phone LIKE ? OR name LIKE ? "
-        "ORDER BY id DESC LIMIT ? OFFSET ?",
-        (like, like, limit, offset),
+        f"SELECT * FROM accounts WHERE phone LIKE '{like}' OR name LIKE '{like}'"
+        " ORDER BY id DESC LIMIT ? OFFSET ?",
+        (limit, offset),
     )
     total = scalar(
-        conn, "SELECT COUNT(*) FROM accounts WHERE phone LIKE ? OR name LIKE ?", (like, like)
+        conn, f"SELECT COUNT(*) FROM accounts WHERE phone LIKE '{like}' OR name LIKE '{like}'"
     )
     return rows, int(total)
 

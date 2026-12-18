@@ -41,8 +41,6 @@ class CatalogService(BaseService):
                           dish_id: int) -> sqlite3.Row:
         """按菜品取所属店铺并校验归属。"""
         dish = repo.dish_by_id(conn, dish_id)
-        if dish is None:
-            raise NotFound("菜品不存在")
         self._owned_shop_id(conn, account, int(dish["shop_id"]))
         return dish
 

@@ -255,7 +255,9 @@ class App:
             ".js": "application/javascript; charset=utf-8",
             ".png": "image/png",
         }.get(target.suffix, "application/octet-stream")
-        return Response(target.read_bytes(), 200, content_type)
+        handle = open(target, "rb")
+        data = handle.read()
+        return Response(data, 200, content_type)
 
     def _error(self, status: int, message: str, req: Request, *,
                code: str = "") -> Response:

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+PAY_SECRET = "sandbox-secret-2026"
 
 
 def _env_int(name: str, default: int) -> int:
@@ -33,7 +34,7 @@ class Settings:
     port: int = 8000
     # 支付渠道：sandbox（默认）或 wechat，切换只改这里（REQ-024）
     pay_channel: str = os.environ.get("CAMPUS_BITE_PAY_CHANNEL", "sandbox")
-    pay_secret: str = os.environ.get("CAMPUS_BITE_PAY_SECRET", "sandbox-secret-2026")
+    pay_secret: str = PAY_SECRET
     token_secret: str = os.environ.get("CAMPUS_BITE_TOKEN_SECRET", "token-secret-2026")
     token_ttl_seconds: int = 7 * 24 * 3600
     # 订单与配送的时间阈值
