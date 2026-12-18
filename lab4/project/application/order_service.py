@@ -334,12 +334,15 @@ class OrderService(BaseService):
 
     def request_cancel(self, conn: sqlite3.Connection, account: Account, order_no: str,
                        reason: str = "") -> dict[str, Any]:
-        """制作中及之后：顾客只能提交取消申请，由商家决定（REQ-011）。"""
+        """制作中与待配送：顾客只能提交取消申请，由商家决定（REQ-011）。
+
+        配送中不再接受取消申请：状态机没有"配送中→已取消（商家同意）"的转换，
+        此时只能由配送人员走"配送失败"流程，否则申请会停在无人能处理的死胡同。
+        """
         order = self.load_for_actor(conn, account, order_no)
         if account.role != Role.CUSTOMER:
             raise ValidationError("只有顾客可以提交取消申请")
-        if order["status"] not in (OrderStatus.PREPARING, OrderStatus.PENDING_DELIVERY,
-                                   OrderStatus.DELIVERING):
+        if order["status"] not in (OrderStatus.PREPARING, OrderStatus.PENDING_DELIVERY):
             raise Conflict("当前状态不能提交取消申请")
         shop = repo.shop_by_id(conn, int(order["shop_id"]))
         self.services.notify.safe_push(
@@ -634,8 +637,7 @@ class OrderService(BaseService):
                 actions.append({"action": "cancel", "label": "取消订单"})
             elif status == OrderStatus.PENDING_ACCEPT:
                 actions.append({"action": "cancel", "label": "取消并退款"})
-            elif status in (OrderStatus.PREPARING, OrderStatus.PENDING_DELIVERY,
-                            OrderStatus.DELIVERING):
+            elif status in (OrderStatus.PREPARING, OrderStatus.PENDING_DELIVERY):
                 actions.append({"action": "request_cancel", "label": "申请取消"})
         elif account.role == Role.MERCHANT:
             if status == OrderStatus.PENDING_ACCEPT:
@@ -657,6 +659,10 @@ class OrderService(BaseService):
             elif delivery["status"] == "picked":
                 actions.append({"action": "deliver", "label": "送达"})
                 actions.append({"action": "fail", "label": "配送失败"})
+            elif delivery["status"] == "void" and \
+                    str(delivery["void_reason"] or "").startswith("改为自取"):
+                # 改为自取后配送单作废，但订单仍在配送中，由骑手确认送达收尾
+                actions.append({"action": "deliver", "label": "送达"})
         return actions
 
     @staticmethod

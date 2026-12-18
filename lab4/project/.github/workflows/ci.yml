@@ -1,0 +1,59 @@
+# 工作流名称：在 GitHub Actions 的 Actions 标签页与运行记录中显示
+name: Lab4 CI - pytest and coverage
+
+# 触发条件：推送到 main，或向 main 发起 Pull Request 时运行
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'lab4/project/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'lab4/project/**'
+      - '.github/workflows/ci.yml'
+
+# 最小权限：只读取仓库内容
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    # 运行此任务的操作系统环境
+    name: Python 3.12 tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # 项目根目录：实验四项目位于仓库的 lab4/project
+        working-directory: lab4/project
+    steps:
+      # 第一步：检出代码库
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 第二步：设置 Python 环境，并缓存 pip 依赖
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'lab4/project/requirements-dev.txt'
+
+      # 第三步：安装测试依赖（运行时只依赖标准库）
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      # 第四步：先做语法编译检查
+      - name: Byte-compile source
+        run: python -m compileall -q .
+
+      # 第五步：运行单元测试、集成测试与模糊回归测试，并收集覆盖率
+      - name: Run unit, integration and fuzz tests
+        run: python -m coverage run --source=domain,application -m pytest -q --disable-warnings
+
+      # 第六步：输出覆盖率报告；整体覆盖率低于 80% 时任务失败
+      - name: Report coverage
+        run: python -m coverage report --fail-under=80

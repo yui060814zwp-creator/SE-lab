@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import secrets
 import threading
@@ -39,6 +40,7 @@ from presentation.ui import card, layout, money, notice
 STATIC_DIR = Path(__file__).with_name("static")
 COOKIE_NAME = "campus_bite_session"
 RIDER_INCOME_PER_ORDER = 400
+MAX_REQUEST_BODY = 1_048_576
 
 
 @dataclass
@@ -211,6 +213,9 @@ class App:
         except AppError as exc:
             self._record_denied(req, exc)
             return self._error(exc.status, exc.message, req, code=exc.code)
+        except (ValueError, OverflowError):
+            # 查询串或表单里的整数/浮点解析失败属于输入错误，不应升级为 500
+            return self._error(422, "请求参数格式不正确", req, code="invalid_input")
         except Exception:  # pylint: disable=broad-except - 兜底，避免进程退出
             traceback.print_exc()
             return self._error(500, "服务暂时不可用，请稍后再试", req)
@@ -245,9 +250,16 @@ class App:
             return None
 
     def _static(self, path: str) -> Response:
-        """静态资源。"""
-        name = path.rsplit("/", 1)[-1]
-        target = STATIC_DIR / name
+        """静态资源：只允许 static/ 下没有路径分隔符的普通文件名。"""
+        name = path[len("/static/"):] if path.startswith("/static/") else ""
+        if not name or "/" in name or "\\" in name or name in (".", ".."):
+            return Response.html("not found", 404)
+        root = STATIC_DIR.resolve()
+        target = (root / name).resolve()
+        try:
+            target.relative_to(root)
+        except ValueError:
+            return Response.html("not found", 404)
         if not target.is_file():
             return Response.html("not found", 404)
         content_type = {
@@ -255,9 +267,7 @@ class App:
             ".js": "application/javascript; charset=utf-8",
             ".png": "image/png",
         }.get(target.suffix, "application/octet-stream")
-        handle = open(target, "rb")
-        data = handle.read()
-        return Response(data, 200, content_type)
+        return Response(target.read_bytes(), 200, content_type)
 
     def _error(self, status: int, message: str, req: Request, *,
                code: str = "") -> Response:
@@ -1117,13 +1127,16 @@ class App:
 
 
 def _to_cents(text: str | None) -> int | None:
-    """把界面输入的"元"转成分，非法返回 None。"""
+    """把界面输入的"元"转成分，非法或非有限值返回 None。"""
     if not text:
         return None
     try:
-        return int(round(float(text) * 100))
-    except ValueError:
+        value = float(text)
+    except (TypeError, ValueError):
         return None
+    if not math.isfinite(value):
+        return None
+    return int(round(value * 100))
 
 
 def _new_key() -> str:
@@ -1169,8 +1182,22 @@ class Handler(BaseHTTPRequestHandler):
     def _handle(self, method: str) -> None:
         """解析请求、分发、写回响应。"""
         parsed = urllib.parse.urlsplit(self.path)
-        length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length).decode("utf-8") if length else ""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "Content-Length 格式不正确")
+            return
+        if length < 0:
+            self.send_error(HTTPStatus.BAD_REQUEST, "Content-Length 不能为负数")
+            return
+        if length > MAX_REQUEST_BODY:
+            self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "请求体过大")
+            return
+        try:
+            raw = self.rfile.read(length).decode("utf-8") if length else ""
+        except UnicodeDecodeError:
+            self.send_error(HTTPStatus.BAD_REQUEST, "请求体不是有效的 UTF-8")
+            return
         request = Request(
             method=method,
             path=urllib.parse.unquote(parsed.path),

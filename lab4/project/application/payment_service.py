@@ -80,6 +80,14 @@ class PaymentService(BaseService):
         payment = repo.payment_by_txn(conn, self.ctx.gateway.name, txn_no)
         if payment is None:
             raise NotFound("支付单不存在")
+        if int(payment["order_id"]) != int(order["id"]):
+            self.services.audit.record(
+                conn, actor_id=0, actor_role=Role.SYSTEM, log_type=LogType.PAY_RESULT,
+                target_type="order", target_no=order_no,
+                after={"result": "payment_order_mismatch",
+                       "payment_id": int(payment["id"])}, ip=ip,
+            )
+            raise PaymentError("支付单与订单不匹配，回调已拒绝")
         if payment["status"] == "paid":
             # 重复回调：按幂等处理，不改任何状态（REQ-007 异常情况 4）
             return {"result": "idempotent", "order_no": order_no}

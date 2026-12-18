@@ -52,9 +52,40 @@ code/
 
 ```bash
 python -m compileall -q .           # 语法编译
-python -m pytest -q                 # 单元测试
+python -m pytest -q                 # 单元测试 + 集成测试 + 模糊回归
+python -m coverage run --source=domain,application -m pytest -q
+python -m coverage report -m        # 目前总计 86%，订单状态机 96%
 python -m pylint --rcfile=.pylintrc config.py run.py domain application infrastructure presentation tests
+python -m bandit -r config.py run.py domain application infrastructure presentation
 ```
+
+开发工具见 `requirements-dev.txt`，运行时仍然只依赖 Python 标准库。
+
+## 实验四：分析与测试归档
+
+实验四在不改变业务需求的前提下，对代码做了三类审查：Pylint / Bandit 静态分析、
+DeepSeek 大语言模型审查、ESBMC 8.9 对 `domain.money.parse_qty` 的形式化验证；
+测试侧增加 21 个回归/集成/模糊测试，CI 由仓库根目录 `.github/workflows/ci.yml`
+在每次推送到 `main` 时自动执行。
+
+本轮修复的缺陷（均附带回归测试）：
+
+| 编号 | 位置 | 问题 | 修复 |
+| --- | --- | --- | --- |
+| D1 | `presentation/server.py::_static` | Windows 下 `..\\` 可越出静态目录 | 仅允许单段文件名并用 `resolve()+relative_to()` 校验 |
+| D2 | `domain/money.py::to_cents` | `INF`/`NaN` 泄漏 `decimal.InvalidOperation` | 拒绝非有限值并容错 `quantize` |
+| D3 | `presentation/server.py::_to_cents` | `INF` 触发 `OverflowError` 导致 500 | 改用 `math.isfinite()` 判定 |
+| D4 | `presentation/server.py::App.dispatch` | 查询串整数非法时 500 | 统一捕获解析异常返回 422 |
+| D5 | `application/catalog_service.py` | 删除在购物车中的菜品时外键冲突 | 先清理 `cart_items` 引用 |
+| D6 | `application/catalog_service.py` | 菜品可被改到别店分类 | 校验分类归属当前店铺 |
+| D7 | `application/catalog_service.py::_dish_of_merchant` | 菜品不存在时 `None` 下标 | 恢复 404 判断 |
+| D8 | `application/order_service.py::request_cancel` | 配送中申请取消进入无人处理的死胡同 | 仅允许制作中/待配送，界面动作同步 |
+| D9 | `application/payment_service.py::callback` | 回调未校验支付单与订单归属 | 校验 `payment.order_id == order.id` |
+| D10 | `application/shop_service.py::can_order` | 营业时间按宿主机时区判断 | 统一转为北京时间 `TZ_CN` |
+| D11 | `presentation/server.py::Handler._handle` | 非法 Content-Length / UTF-8 导致连接异常 | 返回 400/413，并限制 1 MiB 请求体 |
+
+植入的 5 个缺陷（仅用于工具能力评测，已在最终版本修复）与完整记录见
+`../analyze/` 和 `../test/`。
 
 ## 与实验二的对应
 

@@ -10,8 +10,7 @@
 
 from __future__ import annotations
 
-import base64
-import pickle
+import json
 import sqlite3
 from datetime import datetime, timedelta
 
@@ -38,8 +37,7 @@ class IdempotencyStore:
             created = datetime.fromisoformat(row["created_at"])
             if now - created <= timedelta(seconds=self.ttl_seconds):
                 if row["state"] == STATE_DONE:
-                    raw = row["payload"]
-                    return pickle.loads(base64.b64decode(raw)) if raw else {}
+                    return json.loads(row["payload"] or "{}")
                 raise Conflict("同一请求正在处理中，请勿重复提交")
         conn.execute(
             "INSERT OR REPLACE INTO idempotency (key, scope, state, payload, created_at) "
@@ -54,8 +52,7 @@ class IdempotencyStore:
         conn.execute(
             "INSERT OR REPLACE INTO idempotency (key, scope, state, payload, created_at) "
             "VALUES (?, ?, ?, ?, ?)",
-            (key, scope, STATE_DONE,
-             base64.b64encode(pickle.dumps(payload)).decode("ascii"),
+            (key, scope, STATE_DONE, json.dumps(payload, ensure_ascii=False),
              now.isoformat(timespec="seconds")),
         )
 

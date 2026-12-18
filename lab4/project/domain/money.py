@@ -24,7 +24,13 @@ def to_cents(value: str | int | Decimal) -> int:
         amount = Decimal(str(value).strip())
     except (InvalidOperation, ValueError) as exc:
         raise ValidationError("金额格式不正确，请输入数字") from exc
-    if amount != amount.quantize(Decimal("0.01")):
+    if not amount.is_finite():
+        raise ValidationError("金额格式不正确，请输入有限的数字")
+    try:
+        quantized = amount.quantize(Decimal("0.01"))
+    except InvalidOperation as exc:
+        raise ValidationError("金额格式不正确，请输入有限的数字") from exc
+    if amount != quantized:
         raise ValidationError("金额最多保留两位小数")
     return int(amount * 100)
 

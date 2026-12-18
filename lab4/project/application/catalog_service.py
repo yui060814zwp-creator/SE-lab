@@ -41,6 +41,8 @@ class CatalogService(BaseService):
                           dish_id: int) -> sqlite3.Row:
         """按菜品取所属店铺并校验归属。"""
         dish = repo.dish_by_id(conn, dish_id)
+        if dish is None:
+            raise NotFound("菜品不存在")
         self._owned_shop_id(conn, account, int(dish["shop_id"]))
         return dish
 
@@ -154,6 +156,11 @@ class CatalogService(BaseService):
         dish = self._dish_of_merchant(conn, account, dish_id)
         if not name.strip():
             raise ValidationError("菜品名称不能为空")
+        category_ids = {
+            int(row["id"]) for row in repo.categories_of_shop(conn, int(dish["shop_id"]))
+        }
+        if int(category_id) not in category_ids:
+            raise ValidationError("菜品分类不属于当前店铺")
         repo.update(conn, "dishes", dish_id, {
             "name": name.strip()[:30],
             "intro": intro.strip()[:120],
@@ -192,6 +199,8 @@ class CatalogService(BaseService):
                 ip=ip,
             )
             return "该菜品存在历史订单，已转为下架"
+        # 购物车通过外键引用规格；删菜前先清理引用它的购物车行，避免外键冲突
+        conn.execute("DELETE FROM cart_items WHERE dish_id = ?", (dish_id,))
         conn.execute("DELETE FROM specs WHERE dish_id = ?", (dish_id,))
         conn.execute("DELETE FROM dishes WHERE id = ?", (dish_id,))
         self.services.audit.record(

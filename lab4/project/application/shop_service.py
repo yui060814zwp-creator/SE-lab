@@ -16,6 +16,7 @@ from domain.enums import SHOP_STATUS_LABELS, ShopStatus
 from domain.errors import Forbidden, NotFound, ValidationError
 from domain.models import Account, Shop
 from infrastructure import repositories as repo
+from infrastructure.clock import TZ_CN
 
 TIME_PATTERN = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
@@ -106,7 +107,7 @@ class ShopService(BaseService):
             return False, f"店铺{SHOP_STATUS_LABELS[str(shop.status)]}，暂不接单"
         if shop.forced_open:
             return True, "已临时开启接单"
-        now = self.clock.now().astimezone().time()
+        now = self.clock.now().astimezone(TZ_CN).time()
         start = datetime.strptime(shop.open_time, "%H:%M").time()
         end = datetime.strptime(shop.close_time, "%H:%M").time()
         if start <= now <= end:
