@@ -68,7 +68,7 @@ python -m bandit -r config.py run.py domain application infrastructure presentat
 实验四新增 21 个回归/集成/模糊测试，共 179 个；分析工具为 Bandit、DeepSeek、ESBMC，
 代码风格仍由 Pylint 门禁（10.00/10）。CI 配置在 `.github/workflows/ci.yml`，每次向
 `main` 推送时自动执行测试与覆盖率门禁。分析结果见提交包的 `analyze/`，测试与 CI 记录见
-`test/`。
+`test/`。交付包结构为：`实验报告.pdf`、`project/`、`analyze/`、`test/`。
 
 ## 与实验二的对应
 
