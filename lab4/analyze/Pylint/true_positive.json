@@ -1,0 +1,14 @@
+{
+  "1": {
+    "CWE": "CWE-404",
+    "name": "ResourceLeak",
+    "File": "presentation/server.py",
+    "Line": "258",
+    "At": "handle = open(target, \"rb\")",
+    "tool": "Pylint 4.1.4",
+    "rule": "R1732 (consider-using-with)",
+    "commit": "2f0ed79",
+    "reason": "文件句柄未关闭；异常路径尤其危险。修复为 Path.read_bytes()。",
+    "fix_commit": "6aeba29"
+  }
+}

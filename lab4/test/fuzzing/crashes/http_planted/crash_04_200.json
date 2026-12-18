@@ -1,0 +1,11 @@
+{
+  "case": 4,
+  "role": "public",
+  "method": "GET",
+  "path": "/static/..%5cserver.py",
+  "form": {},
+  "status": 200,
+  "static_escape": true,
+  "sql_injection": false,
+  "body_head": "\"\"\"HTTP 服务：路由、会话、表单处理、错误页与 JSON 接口。\r\n\r\n没有引入第三方 Web 框架，原因是本实验要交付\"可独立运行、无外部依赖\"的实现：\r\n标准库 http.server 足以承载 4 个角色、20 多个页面，也便于在报告里说明每一层职�"
+}

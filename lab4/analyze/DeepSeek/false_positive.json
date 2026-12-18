@@ -1,0 +1,26 @@
+{
+  "1": {
+    "CWE": "N/A",
+    "name": "AdminCanReadAllOrders",
+    "File": "application/order_service.py",
+    "Line": "514",
+    "At": "if account.role == Role.ADMIN: return order",
+    "why": "REQ-002 明确管理员可查看全平台数据；写操作仍由各服务单独拦截，不是越权。"
+  },
+  "2": {
+    "CWE": "N/A",
+    "name": "StringEventName",
+    "File": "application/payment_service.py",
+    "Line": "112",
+    "At": "fresh, \"pay_success\", actor_id=0",
+    "why": "字符串与 OrderEvent.PAY_SUCCESS 的值一致，状态机按 str 查找，已验证等价。"
+  },
+  "3": {
+    "CWE": "N/A",
+    "name": "MutableDefault",
+    "File": "config.py",
+    "Line": "57",
+    "At": "extras: dict = field(default_factory=dict)",
+    "why": "已使用 field(default_factory=dict)，不存在 dataclass 可变默认值共享问题。"
+  }
+}

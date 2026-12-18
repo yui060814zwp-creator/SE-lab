@@ -1,0 +1,11 @@
+{
+  "case": 7,
+  "role": "customer",
+  "method": "GET",
+  "path": "/shop?price_min=INF",
+  "form": {},
+  "status": 500,
+  "static_escape": false,
+  "sql_injection": false,
+  "body_head": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>提示 · 校园食刻</title>\n<link rel=\"stylesheet\" href=\"/static/app.css\">\n</head>\n<body>\n<div class=\"app\">\n  <div class=\"topbar\">\n    <div class=\"brand\">�"
+}

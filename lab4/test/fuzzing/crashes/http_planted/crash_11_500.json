@@ -1,0 +1,11 @@
+{
+  "case": 11,
+  "role": "customer",
+  "method": "GET",
+  "path": "/api/orders?page=abc",
+  "form": {},
+  "status": 500,
+  "static_escape": false,
+  "sql_injection": false,
+  "body_head": "{\"ok\": false, \"code\": \"error\", \"message\": \"服务暂时不可用，请稍后再试\"}"
+}

@@ -1,0 +1,52 @@
+{
+  "1": {
+    "CWE": "CWE-404",
+    "name": "ResourceLeak",
+    "File": "presentation/server.py",
+    "Line": "258",
+    "At": "handle = open(target, \"rb\")",
+    "tool": "DeepSeek (code-review agent)",
+    "commit": "2f0ed79",
+    "fix_commit": "6aeba29"
+  },
+  "2": {
+    "CWE": "CWE-89",
+    "name": "SQLInjection",
+    "File": "infrastructure/repositories.py",
+    "Line": "92",
+    "At": "f\"SELECT * FROM accounts WHERE phone LIKE '{like}' OR name LIKE '{like}'\"",
+    "tool": "DeepSeek (code-review agent)",
+    "commit": "2f0ed79",
+    "fix_commit": "6aeba29"
+  },
+  "3": {
+    "CWE": "CWE-476",
+    "name": "NonePointerDereference",
+    "File": "application/catalog_service.py",
+    "Line": "44",
+    "At": "self._owned_shop_id(conn, account, int(dish[\"shop_id\"]))",
+    "tool": "DeepSeek (code-review agent)",
+    "commit": "2f0ed79",
+    "fix_commit": "6aeba29"
+  },
+  "4": {
+    "CWE": "CWE-798",
+    "name": "HardcodedSecret",
+    "File": "config.py",
+    "Line": "14",
+    "At": "PAY_SECRET = \"sandbox-secret-2026\"",
+    "tool": "DeepSeek (code-review agent)",
+    "commit": "2f0ed79",
+    "fix_commit": "6aeba29"
+  },
+  "5": {
+    "CWE": "CWE-502",
+    "name": "InsecureDeserialization",
+    "File": "infrastructure/idempotency.py",
+    "Line": "42",
+    "At": "return pickle.loads(base64.b64decode(raw)) if raw else {}",
+    "tool": "DeepSeek (code-review agent)",
+    "commit": "2f0ed79",
+    "fix_commit": "6aeba29"
+  }
+}
