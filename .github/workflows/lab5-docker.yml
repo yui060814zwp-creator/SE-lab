@@ -1,0 +1,23 @@
+name: Lab5 Docker build and smoke test
+
+on:
+  push:
+    paths:
+      - 'lab5/code/**'
+      - '.github/workflows/lab5-docker.yml'
+      - '.github/scripts/lab5_docker_smoke.py'
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull base image and build offline
+        run: |
+          docker pull python:3.12-slim
+          docker build --platform linux/amd64 --network=none --pull=false -t lab5:test lab5/code
+
+      - name: Run container, API smoke and volume restart
+        run: python3 .github/scripts/lab5_docker_smoke.py
